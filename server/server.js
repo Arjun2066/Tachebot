@@ -3,6 +3,8 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { errorHandler } from './middlewares/errorHandler.js';
+import {connectDB} from './config/db.js';
+import authRouter from './routes/authRoutes.js';
 
 dotenv.config();
 
@@ -14,7 +16,9 @@ app.use(express.json());
 
 app.get("/",(req,res) => res.send("SERVER IS RUNNNG 🎉"));
 
+app.use("/api/auth", authRouter);
 app.use(errorHandler);
+connectDB();
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
