@@ -6,6 +6,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import {connectDB} from './config/db.js';
 import authRouter from './routes/authRoutes.js';
 import botRouter from './routes/botRoutes.js';
+import fileRouter from './routes/fileRoutes.js';
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.get("/",(req,res) => res.send("SERVER IS RUNNNG 🎉"));
 
 app.use("/api/auth", authRouter);
 app.use("/api/bots", botRouter);
+appp.use("/api/files", fileRouter);
 
 app.use(errorHandler);
 
