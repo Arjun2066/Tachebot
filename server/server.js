@@ -20,7 +20,7 @@ app.get("/",(req,res) => res.send("SERVER IS RUNNNG 🎉"));
 
 app.use("/api/auth", authRouter);
 app.use("/api/bots", botRouter);
-appp.use("/api/files", fileRouter);
+app.use("/api/files", fileRouter);
 
 app.use(errorHandler);
 

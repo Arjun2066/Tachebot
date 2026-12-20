@@ -1,5 +1,5 @@
-import { getMimeType, sanitizeFilenameWithExtension } from "../data/assets";
-import { FileRecord } from "../models/fileRecord";
+import { getMimeType, sanitizeFilenameWithExtension } from "../data/assets.js";
+import { FileRecord } from "../models/fileRecord.js";
 
 // to read binary file
 export async function readPrivateFile(fileRecord){

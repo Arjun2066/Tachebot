@@ -1,7 +1,7 @@
 import { application } from "express";
-import { FileRecord } from "../models/fileRecord";
-import { deletePrivateFile, readPrivateFile } from "../service/storageService";
-import { buildContentDisposition } from "../data/assets";
+import { FileRecord } from "../models/fileRecord.js";
+import { deletePrivateFile, readPrivateFile } from "../service/storageService.js";
+import { buildContentDisposition } from "../data/assets.js";
 
 //list all files
 export async function listFiles(req, res){
@@ -48,5 +48,5 @@ export async function deleteFile(req, res){
     await deletePrivateFile(fileRecord);
 
     res.json({ ok: true});
-    
+
 }
