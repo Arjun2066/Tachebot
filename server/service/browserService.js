@@ -1,5 +1,5 @@
 import { browserbase, Stagehand } from "@browserbasehq/stagehand";
-import { normalizeSearchResults, truncateText, validateUrl } from "../data/assets";
+import { normalizeSearchResults, truncateText, validateUrl } from "../data/assets.js";
 import Browserbase from "@browserbasehq/sdk";
 import { validate } from "zod";
 
@@ -116,7 +116,7 @@ export async function browserExtractText(session) {
                 const clone = mainEl  ? mainEl.cloneNode(true) : null;
 
                 if(clone){
-                     clone.querySelectorAll("script,style,noscript,svg,nav,header,footer}")
+                     clone.querySelectorAll("script,style,noscript,svg,nav,header,footer")
 
                      forEach((el) => el.remove())
                 }
