@@ -115,10 +115,91 @@ async function runUnifiedAgentLoop({ user , bot, systemPrompt ="", messages, sig
 
 // save final completed task 
 async function completeTask(task , result){
+
+
+    if(result.generatedFiles?.length) task.gneratedFiles.push(...result.generatedFiles);
+
+    const completedAt = new Date();
+    const durationMs = task.startedAt ? completedAt.getTime() - task.startedAt.getTime() : 0;
     
+    Object.assign(task, {
+        finalResult : result.finalContent || "",
+        status : "completed",
+        completedAt,
+        durationMs
+    });
+
+    await Task.updateOne({_id: task._id}, {$set: {status :  "completed" ,finalResult : result.finalContent || "", status : "completed", completedAt, durationMs, generatedFiles : task.generatedFiles || []}});
+
+    await appendTaskLog(task, {type : "info", message : "Task completed successfully."});
 }
 // background task runner
 export async function startTaskExecution(){
 
+    if(activeTaskControllers.has(`${String(userId)}: %{String{taskId)}`)) return;
 
+    await withTaskController(userId, taskId, async (controller) => {
+        try{
+            const task = await Task.findOne({_id : taskId, userId});
+
+
+            if(!task) return;
+
+            const [bot, user] = await Promise.all([Bot.findOne({_id : task.botId, userId}), User.findById({_id : userId})]);
+            
+            if(!bot || !user) {
+                await failTask(task, "Assigned bot or user not found.");
+                return;
+            }
+
+            Object.assign(task, {status : "running", startedAt : new Date(), error: ""});
+            await task.save();
+            await appendTaskLog(task, {type : "info", message : "Task execution started."});
+
+            const systemPrompt = buildSystemPrompt({bot});
+            const result = await runUnifiedAgentLoop({
+                user,
+                bot,
+                systemPrompt,
+                messages : [{ role : "user" ,content : `Task Title : ${task.title} \n\nInstructions:\n${task.description}` }],
+                signal : controller.signal,
+                taskId : task._id,
+                maxSteps : MAX_TASK_STEPS,
+                onStepLog :  (log) => appendTaskLog(task, log),
+                onBrowserActivity : (activity) => logBrowserActivity(task, activity)
+            })
+
+            await completeTask(task, result)
+
+
+        }catch(error){
+           
+            const task = await Task.findOne({_id : taskId, userId}).catch(() =>  null);
+
+            if(!task) return;
+
+            const {errMsg , status} = resolveTaskAbortError(controller.signal, error);
+            await failTask(task, errMsg, status);
+
+
+        }
+    })
+}
+
+
+// AI chat reply using message history
+export async function runAIChat({user , bot, chatSession, userMessage}){
+
+    const history = (chatSession.messages || []).map(msg => ({role : msg.role, content : msg.content}));    
+    history.push({role : "user", content : userMessage});
+
+    const systemPrompt = await buildSystemPrompt({bot});
+
+    const result = await runUnifiedAgentLoop({ user, bot, systemPrompt, messages : history, signal : null, maxSteps : 10 });    
+
+    return {
+         content : result.finalContent || "No response generated." ,
+         toolCalls : result.toolActivity || [],
+         generatedFiles : result.generatedFiles || []
+    }
 }
