@@ -1,5 +1,8 @@
 import {Task} from '../models/task.js';
 import {generateText ,stepCount} from 'ai';
+import {activeTaskControllers, MAX_TASK_STEPS, FILE_INTENT_REGEX} from '../constants.js';
+import {getLanguageModel, buildAgentTools, buildSynthesisPrompt, collectToolFindings} from './agentEngineUtils.js';
+
 
 // adding a item to task array
 async function pushLatestTaskField(task, field, entry, limit){
@@ -95,6 +98,9 @@ async function runUnifiedAgentLoop({ user , bot, systemPrompt ="", messages, sig
     const generatedFiles  = [];
     const toolAtivity = [];
     const ctx  = {user, bot, taskId, signal, browserSession : null, generatedFiles, onBrowserActivity}; 
+
+    const tools = buildAgentTools(ctx);
+
 
     try{
         await onStepLog?.({type : "planning", message : "Starting agent execution..."});    

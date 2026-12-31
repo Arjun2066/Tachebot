@@ -141,7 +141,7 @@ async function executeGenerateImage({prompt, filename ,aspectRatio }, ctx){
 
     })
 
-    const mimeTpe = image.mediaType || 'image/png';
+    const mimeType = image.mediaType || 'image/png';
     const ext = mimeType.split("/")[1]?.replace("jpeg","jpg") || 'png';
 
     const fileRecord = await savePrivateFile({
